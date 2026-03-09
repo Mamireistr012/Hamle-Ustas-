@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0f0f13"/>
+<title>♛ Hamle Ustası</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f13;--surface:#141418;--card:#1a1a20;--card2:#202028;--border:#2a2a36;
+  --accent:#e8d48b;--accent2:#7ec8e3;--muted:#4a4a5a;--text:#e8e8f0;--dim:#9090a8;
+  --good:#4ade80;--great:#22d3ee;--miss:#fb923c;--blunder:#f87171;--best:#a78bfa;
+  --inaccuracy:#fbbf24;--critical:#f472b6;--safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font-family:"JetBrains Mono",monospace;display:flex;flex-direction:column;min-height:100dvh}
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo{font-family:"Cinzel",serif;font-size:1.25rem;font-weight:900}
+.logo span{color:var(--accent)}
+.ginfo{font-size:.59rem;color:var(--muted);margin-left:auto;text-align:right;line-height:1.4}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:10px 11px;font-family:"JetBrains Mono",monospace;font-size:.63rem;color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap}
+.tab.a{color:var(--accent);border-bottom-color:var(--accent)}
+.pg{flex:1;overflow-y:auto;display:none;padding:13px;flex-direction:column;gap:11px}
+.pg.a{display:flex}
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px}
+.ct{font-family:"Cinzel",serif;font-size:.8rem;font-weight:700;margin-bottom:9px}
+textarea{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:.7rem;line-height:1.6;resize:none;outline:none;min-height:125px;width:100%;transition:border-color .2s}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbs{font-size:.65rem;color:var(--muted)}
+select,input[type=password]{background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:.7rem;padding:5px 8px;outline:none}
+select:focus,input[type=password]:focus{border-color:var(--accent)}
+input[type=password]{flex:1}
+input[type=password]::placeholder{color:var(--muted)}
+.btn{font-family:"Cinzel",serif;font-size:.76rem;font-weight:700;border:none;border-radius:9px;padding:10px 13px;cursor:pointer;transition:transform .1s,opacity .15s;flex:1}
+.btn:active{transform:scale(.96)}
+.bp{background:var(--accent);color:#0f0f13}
+.bp:disabled{opacity:.4;cursor:not-allowed}
+.bg{background:var(--card2);color:var(--dim);border:1px solid var(--border)}
+.pw{display:none;flex-direction:column;gap:7px}
+.pw.on{display:flex}
+.pbg{background:var(--card2);border-radius:30px;height:5px;overflow:hidden}
+.pf{height:100%;background:var(--accent);border-radius:30px;width:0%;transition:width .3s}
+.pl{font-size:.66rem;color:var(--dim)}
+.ps{font-size:.6rem;color:var(--muted)}
+/* board */
+.bh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px}
+.bt{font-family:"Cinzel",serif;font-size:.8rem;font-weight:700;flex:1;line-height:1.4}
+.mc{font-size:.6rem;color:var(--muted);white-space:nowrap;padding-top:5px}
+.nr{display:flex;gap:5px;margin-bottom:8px}
+.nb{width:29px;height:29px;background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--dim);cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.nb:hover{color:var(--text)}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:7px;overflow:hidden;border:2px solid var(--border)}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,5vw,1.85rem);position:relative;cursor:pointer}
+.sq.lt{background:#c8b08a}.sq.dk{background:#7a5c3a}
+.sq.hf{background:#c8e040!important;opacity:.88}
+.sq.ht{background:#c8e040!important}
+.sq.hc{outline:2px solid var(--critical);outline-offset:-2px}
+.sq.cf::after{content:attr(data-f);position:absolute;bottom:1px;right:2px;font-size:.35rem;color:rgba(0,0,0,.32)}
+.sq.cr::before{content:attr(data-r);position:absolute;top:1px;left:2px;font-size:.35rem;color:rgba(0,0,0,.32)}
+.er{display:flex;align-items:center;gap:7px;margin-top:7px}
+.ebg{flex:1;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.ef{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.ev{font-size:.68rem;color:var(--dim);min-width:48px;text-align:right}
+.tr{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tb{font-size:.58rem;padding:2px 6px;border-radius:14px;border:1px solid}
+.fork{color:#f9a8d4;border-color:rgba(249,168,212,.28);background:rgba(249,168,212,.06)}
+.mate{color:#f87171;border-color:rgba(248,113,113,.26);background:rgba(248,113,113,.06)}
+.disc{color:#fcd34d;border-color:rgba(252,211,77,.26);background:rgba(252,211,77,.06)}
+.crit{color:var(--critical);border-color:rgba(244,114,182,.26);background:rgba(244,114,182,.06)}
+.gain{color:#86efac;border-color:rgba(134,239,172,.26);background:rgba(134,239,172,.06)}
+.chk{color:#93c5fd;border-color:rgba(147,197,253,.26);background:rgba(147,197,253,.06)}
+.pr{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.pc{font-size:.58rem;color:var(--dim);background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:2px 6px}
+.aw{margin-top:7px}
+.att{font-size:.62rem;color:var(--muted);margin-bottom:3px}
+.ar{display:flex;gap:5px;flex-wrap:wrap}
+.ac{font-size:.66rem;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--text)}
+.ac:hover{border-color:var(--accent2)}
+.acp{color:var(--muted);font-size:.6rem}
+.aiw{margin-top:7px;display:none;flex-direction:column;gap:5px}
+.aib{font-size:.66rem;background:rgba(126,200,227,.08);border:1px solid rgba(126,200,227,.2);color:var(--accent2);border-radius:7px;padding:6px 10px;cursor:pointer;font-family:"JetBrains Mono",monospace}
+.ait{font-size:.68rem;color:var(--dim);line-height:1.65;background:var(--card2);border-radius:7px;padding:9px;border-left:2px solid var(--accent2);display:none}
+.ait.on{display:block}
+#chart{width:100%;height:105px;cursor:pointer}
+.bdg{display:inline-block;border-radius:3px;padding:1px 4px;font-size:.58rem;font-weight:500}
+.best{background:rgba(167,139,250,.13);color:var(--best)}
+.great{background:rgba(34,211,238,.09);color:var(--great)}
+.good{background:rgba(74,222,128,.09);color:var(--good)}
+.inaccuracy{background:rgba(251,191,36,.08);color:var(--inaccuracy)}
+.miss{background:rgba(251,146,60,.09);color:var(--miss)}
+.blunder{background:rgba(248,113,113,.1);color:var(--blunder)}
+.bcrit{background:rgba(244,114,182,.09);color:var(--critical)}
+.mvl{display:flex;flex-direction:column}
+.mvr{display:flex;align-items:flex-start;padding:8px 12px;border-bottom:1px solid rgba(42,42,54,.4);cursor:pointer;transition:background .12s;gap:7px}
+.mvr:hover{background:var(--card2)}
+.mvr.act{background:rgba(232,212,139,.06);border-left:2px solid var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.dot.w{background:#e8e8f0;border:1px solid #555}
+.dot.b{background:#2a2a36;border:1px solid #666}
+.mdt{flex:1;min-width:0}
+.mtp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mn{font-size:.63rem;color:var(--muted)}
+.ms{font-size:.8rem;font-weight:500}
+.mcp{font-size:.6rem;color:var(--muted)}
+.mts{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.mal{font-size:.6rem;color:var(--muted);margin-top:2px}
+.mal span{color:var(--accent2)}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px}
+.sv{font-family:"Cinzel",serif;font-size:1.4rem;font-weight:900}
+.sl{font-size:.6rem;color:var(--muted);margin-top:2px}
+.sc.c1 .sv{color:var(--best)}.sc.c2 .sv{color:var(--good)}.sc.c3 .sv{color:var(--miss)}.sc.c4 .sv{color:var(--blunder)}.sc.c5 .sv{color:var(--critical)}.sc.c6 .sv{color:var(--accent2)}
+.plg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px}
+.pln{font-family:"Cinzel",serif;font-size:.76rem;font-weight:700;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plr{display:flex;justify-content:space-between;font-size:.6rem;margin-bottom:2px}
+.plr .k{color:var(--muted)}.plr .v{color:var(--accent)}
+.hls{border-bottom:1px solid var(--border);padding:10px 12px}
+.hls:last-child{border-bottom:none}
+.hlt{font-family:"Cinzel",serif;font-size:.73rem;font-weight:700;margin-bottom:5px}
+.hli{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(42,42,54,.3);cursor:pointer;font-size:.7rem}
+.hli:last-child{border-bottom:none}
+.hli:hover{color:var(--accent)}
+.hlcp{font-size:.58rem;color:var(--muted)}
+.egc{display:inline-block;font-size:.64rem;padding:3px 9px;border-radius:14px}
+.egw{background:rgba(74,222,128,.09);color:var(--good)}
+.egd{background:rgba(232,212,139,.08);color:var(--accent)}
+.egl{background:rgba(248,113,113,.08);color:var(--blunder)}
+.opn{font-family:"Cinzel",serif;font-size:.88rem;font-weight:700;color:var(--accent)}
+.ope{font-size:.65rem;color:var(--muted);margin-top:2px}
+.opm{font-size:.65rem;color:var(--dim);margin-top:5px;line-height:1.55}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--muted);padding:40px;text-align:center}
+.ei{font-size:2.4rem;opacity:.27}
+.et{font-size:.75rem;line-height:1.6}
+.toast{position:fixed;bottom:calc(16px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(11px);background:var(--card2);border:1px solid var(--border);color:var(--text);font-size:.68rem;padding:7px 14px;border-radius:24px;opacity:0;transition:opacity .2s,transform .2s;z-index:99;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+*::-webkit-scrollbar{width:3px;height:3px}
+*::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.pg.a>*{animation:fu .2s ease both}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">&#9819; <span>analiz</span></div>
+  <div class="ginfo" id="gi">oyun bekleniyor</div>
+</div>
+<div class="main">
+  <div class="tabs">
+    <button class="tab a" data-t="input">&#128229; PGN</button>
+    <button class="tab" data-t="board">&#9823; Tahta</button>
+    <button class="tab" data-t="moves">&#128203; Hamleler</button>
+    <button class="tab" data-t="stats">&#128202; &Imath;statistik</button>
+    <button class="tab" data-t="opening">&#128214; Acilis</button>
+  </div>
+  <div class="pg a" id="tab-input">
+    <div class="card">
+      <div class="ct">PGN Yapıştır</div>
+      <textarea id="pgn" placeholder="[White &quot;Sen&quot;]&#10;[Black &quot;Rakip&quot;]&#10;&#10;1. e4 e5 ..."></textarea>
+      <div class="row" style="margin-top:9px"><span class="lbs">Derinlik:</span>
+        <select id="dep"><option value="12">12 Hizli</option><option value="16" selected>16 Onerilen</option><option value="20">20 Derin</option><option value="24">24 Maks</option></select>
+      </div>
+      <div class="row" style="margin-top:7px"><span class="lbs">Claude API (opsiyonel):</span>
+        <input type="password" id="akey" placeholder="sk-ant-... (bos birakilabilir)"/>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button class="btn bg" id="clr">Temizle</button>
+        <button class="btn bp" id="go">&#9819; Analiz Et</button>
+      </div>
+    </div>
+    <div class="card pw" id="pw">
+      <div class="pl" id="pl">Hazırlanıyor...</div>
+      <div class="pbg"><div class="pf" id="pf"></div></div>
+      <div class="ps" id="ps"></div>
+    </div>
+  </div>
+  <div class="pg" id="tab-board">
+    <div class="empty" id="be"><div class="ei">&#9819;</div><div class="et">PGN sekmesinden oyun analiz et</div></div>
+    <div id="bc" style="display:none;flex-direction:column;gap:11px">
+      <div class="card">
+        <div class="bh"><div class="bt" id="btit">-</div><div class="mc" id="mc">0/0</div></div>
+        <div class="nr">
+          <button class="nb" id="ns">&#9194;</button>
+          <button class="nb" id="np">&#9664;</button>
+          <button class="nb" id="nn">&#9654;</button>
+          <button class="nb" id="ne">&#9193;</button>
+        </div>
+        <div id="board"></div>
+        <div class="er"><span style="font-size:.58rem;color:var(--muted)">&#9817;</span>
+          <div class="ebg"><div class="ef" id="eb" style="width:50%"></div></div>
+          <div class="ev" id="ev">0.00</div>
+        </div>
+        <div class="tr" id="tacrow"></div>
+        <div class="pr" id="posrow"></div>
+        <div class="aw" id="altwrap">
+          <div class="att">&#9658; Alternatif hamleler</div>
+          <div class="ar" id="altrow"></div>
+        </div>
+        <div class="aiw" id="aiw">
+          <button class="aib" id="aibtn">&#10022; Claude ile acikla</button>
+          <div class="ait" id="aitxt"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Centipawn Grafigi</div>
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="pg" id="tab-moves">
+    <div class="empty" id="mve"><div class="ei">&#128203;</div><div class="et">Analiz bekleniyor</div></div>
+    <div class="card" id="mvc" style="display:none;padding:0">
+      <div style="padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+        <span style="font-family:Cinzel,serif;font-size:.8rem;font-weight:700">Hamle Listesi</span>
+        <span style="font-size:.6rem;color:var(--muted)" id="mvt"></span>
+      </div>
+      <div class="mvl" id="mvlist"></div>
+    </div>
+  </div>
+  <div class="pg" id="tab-stats">
+    <div class="empty" id="ste"><div class="ei">&#128202;</div><div class="et">Analiz bekleniyor</div></div>
+    <div id="stc" style="display:none;flex-direction:column;gap:11px">
+      <div class="plg" id="plg"></div>
+      <div class="stg" id="stg"></div>
+      <div class="card" id="egcard" style="display:none">
+        <div class="ct">Son Oyun Degerlendirmesi</div>
+        <div id="egcont"></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div style="padding:10px 12px;border-bottom:1px solid var(--border)"><span style="font-family:Cinzel,serif;font-size:.8rem;font-weight:700">Onemli Anlar</span></div>
+        <div id="hlw"></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg" id="tab-opening">
+    <div class="empty" id="ope"><div class="ei">&#128214;</div><div class="et">Analiz bekleniyor</div></div>
+    <div id="opc" style="display:none;flex-direction:column;gap:11px">
+      <div class="card">
+        <div class="ct">Acilis</div>
+        <div class="opn" id="opn">-</div>
+        <div class="ope" id="opec"></div>
+        <div class="opm" id="opm"></div>
+      </div>
+      <div class="card" id="opdev" style="display:none">
+        <div class="ct">Teoriden Sapma</div>
+        <div id="opdtxt" style="font-size:.71rem;color:var(--dim);line-height:1.6"></div>
+      </div>
+      <div class="card">
+        <div class="ct">Acilis Ipuclari</div>
+        <div id="optips" style="font-size:.71rem;color:var(--dim);line-height:1.65"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const ODB=[
+  {eco:"B01",name:"Scandinavian Defense",mvs:["e4","d5"]},
+  {eco:"B02",name:"Alekhine Defense",mvs:["e4","Nf6"]},
+  {eco:"B10",name:"Caro-Kann Defense",mvs:["e4","c6"]},
+  {eco:"B12",name:"Caro-Kann: Advance",mvs:["e4","c6","d4","d5","e5"]},
+  {eco:"B20",name:"Sicilian Defense",mvs:["e4","c5"]},
+  {eco:"B22",name:"Sicilian: Alapin",mvs:["e4","c5","c3"]},
+  {eco:"B23",name:"Sicilian: Closed",mvs:["e4","c5","Nc3","Nc6"]},
+  {eco:"B30",name:"Sicilian: Old",mvs:["e4","c5","Nf3","Nc6"]},
+  {eco:"B70",name:"Sicilian: Dragon",mvs:["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","g6"]},
+  {eco:"B90",name:"Sicilian: Najdorf",mvs:["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"]},
+  {eco:"C00",name:"French Defense",mvs:["e4","e6"]},
+  {eco:"C02",name:"French: Advance",mvs:["e4","e6","d4","d5","e5"]},
+  {eco:"C20",name:"King's Pawn Game",mvs:["e4","e5"]},
+  {eco:"C23",name:"Bishop's Opening",mvs:["e4","e5","Bc4"]},
+  {eco:"C25",name:"Vienna Game",mvs:["e4","e5","Nc3"]},
+  {eco:"C30",name:"King's Gambit",mvs:["e4","e5","f4"]},
+  {eco:"C41",name:"Philidor Defense",mvs:["e4","e5","Nf3","d6"]},
+  {eco:"C42",name:"Petrov Defense",mvs:["e4","e5","Nf3","Nf6"]},
+  {eco:"C44",name:"Scotch Game",mvs:["e4","e5","Nf3","Nc6","d4"]},
+  {eco:"C50",name:"Italian Game",mvs:["e4","e5","Nf3","Nc6","Bc4"]},
+  {eco:"C51",name:"Evans Gambit",mvs:["e4","e5","Nf3","Nc6","Bc4","Bc5","b4"]},
+  {eco:"C54",name:"Italian: Giuoco Piano",mvs:["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6"]},
+  {eco:"C55",name:"Italian: Two Knights",mvs:["e4","e5","Nf3","Nc6","Bc4","Nf6"]},
+  {eco:"C60",name:"Ruy Lopez",mvs:["e4","e5","Nf3","Nc6","Bb5"]},
+  {eco:"C65",name:"Ruy Lopez: Berlin",mvs:["e4","e5","Nf3","Nc6","Bb5","Nf6"]},
+  {eco:"C84",name:"Ruy Lopez: Closed",mvs:["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O","Be7"]},
+  {eco:"D02",name:"London System",mvs:["d4","d5","Nf3","Nf6","Bf4"]},
+  {eco:"D06",name:"Queen's Gambit",mvs:["d4","d5","c4"]},
+  {eco:"D10",name:"Slav Defense",mvs:["d4","d5","c4","c6"]},
+  {eco:"D20",name:"QGA",mvs:["d4","d5","c4","dxc4"]},
+  {eco:"D30",name:"QGD",mvs:["d4","d5","c4","e6"]},
+  {eco:"D43",name:"Semi-Slav",mvs:["d4","d5","c4","e6","Nc3","Nf6","Nf3","c6"]},
+  {eco:"D70",name:"Grunfeld Defense",mvs:["d4","Nf6","c4","g6","Nc3","d5"]},
+  {eco:"E00",name:"Catalan Opening",mvs:["d4","Nf6","c4","e6","g3"]},
+  {eco:"E20",name:"Nimzo-Indian",mvs:["d4","Nf6","c4","e6","Nc3","Bb4"]},
+  {eco:"E60",name:"King's Indian Defense",mvs:["d4","Nf6","c4","g6","Nc3","Bg7","e4"]},
+];
+const TIPS={
+  "Sicilian":"Sicilya'da asimetrik yapi hedefleyin. c5 piyonunu koruyun ve karsi atakta kararli olun.",
+  "Ruy Lopez":"Ispanyol Oyunu'nda uzun vadeli baski onemlidir. Tas aktivitesini ihmal etmeyin.",
+  "Italian":"Italyan'da c3+d4 merkez plani etkilidir. Taslari koordine edin.",
+  "French":"Fransiz'da kara fil sorunu icin erken plan yapin.",
+  "Caro-Kann":"Caro-Kann saglam yapi sunar. d5 piyonunuzu tutun.",
+  "King's Indian":"KID'de karmasik karsi oyun arayin. e5 veya c5 ile baski kurun.",
+  "Queen's Gambit":"VG'da merkez kontrolu esastir. Tas aktivitesine ve acik hatlar icin planlama yapin.",
+  "London":"London'da basit ve saglam yapi kurun. Kisa rok yapip merkezi destekleyin.",
+  "default":"Acilis prensipleri: Merkezi kontrol, tas gelistirme, erken rok. Her hamle bir amac tasimali."
+};
+const PC={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"};
+let AD=[],ply=0,sf=null,sfOK=false,apiKey="";
+
+// TABS
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab,.pg").forEach(x=>x.classList.remove("a"));
+  t.classList.add("a");
+  document.getElementById("tab-"+t.dataset.t).classList.add("a");
+}));
+function goTab(n){document.querySelector(".tab[data-t=\""+n+"\"]").click();}
+
+function classify(loss,best){
+  if(best)return{l:"En Iyi",c:"best",s:"★"};
+  if(loss<=10)return{l:"Harika",c:"great",s:"✦"};
+  if(loss<=25)return{l:"Iyi",c:"good",s:"✓"};
+  if(loss<=50)return{l:"Yanlis",c:"inaccuracy",s:"?!"};
+  if(loss<=150)return{l:"Hata",c:"miss",s:"?"};
+  return{l:"Agir Hata",c:"blunder",s:"??"};
+}
+
+function loadSF(){
+  return new Promise((res,rej)=>{
+    // Lichess Cloud Eval API — gerçek Stockfish 16, ücretsiz
+    sfOK=true;res();
+  });
+}
+
+// Lichess Cloud Eval API
+async function evalPos(fen,depth,mpv){
+  mpv=mpv||3;
+  try{
+    const url="https://lichess.org/api/cloud-eval?fen="+encodeURIComponent(fen)+"&multiPv="+mpv;
+    const r=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!r.ok)throw new Error("api error");
+    const d=await r.json();
+    const pvs=(d.pvs||[]).slice(0,mpv);
+    const best=pvs[0];
+    let cp=0;
+    if(best){
+      if(best.mate!=null)cp=best.mate>0?30000:-30000;
+      else cp=best.cp||0;
+    }
+    const bm=pvs.map(pv=>{
+      let c=0;
+      if(pv.mate!=null)c=pv.mate>0?30000:-30000;
+      else c=pv.cp||0;
+      return{cp:c,mvs:(pv.moves||"").trim().split(" ").slice(0,4)};
+    });
+    return{cp,bm};
+  }catch(e){
+    // Fallback: basit materyal değerlendirmesi
+    return evalLocal(fen);
+  }
+}
+
+// Yerel basit değerlendirme (API çalışmadığında)
+function evalLocal(fen){
+  try{
+    const c=new Chess(fen),b=c.board(),vals={q:900,r:500,b:320,n:310,p:100};
+    let cp=0;
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+      const p=b[r][f];if(!p||p.type==="k")continue;
+      const v=vals[p.type]||0;cp+=p.color==="w"?v:-v;
+    }
+    return{cp,bm:[]};
+  }catch{return{cp:0,bm:[]};}
+}
+function detectTactics(fenB,fenA,mv,cpB,cpA,isW){
+  const tacs=[],c=new Chess(fenA),sw=isW?cpA-cpB:cpB-cpA;
+  if(c.in_checkmate())return["mat!"];
+  if(c.in_check())tacs.push("sah");
+  if(sw>200){
+    const opp=isW?"b":"w",mvs=c.moves({square:mv.to,verbose:true}),vals={q:9,r:5,b:3,n:3};
+    const att=mvs.filter(m=>{const p=c.get(m.to);return p&&p.color===opp&&vals[p.type];});
+    if(att.length>=2)tacs.push("catal (fork)");else tacs.push("materyal kazanci");
+  }
+  if(Math.abs(sw)>300)tacs.push("kritik an");
+  return tacs;
+}
+function posType(fen){
+  const c=new Chess(fen),b=c.board(),tags=[];
+  let pw=0,pb=0,pc=0,wb=0,bb=0;
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p)continue;if(p.type==="p"){p.color==="w"?pw++:pb++;}else pc++;if(p.type==="b")p.color==="w"?wb++:bb++;}
+  const tp=pw+pb;
+  if(pc<=6)tags.push("son oyun");else if(pc<=10)tags.push("gec orta oyun");else tags.push("orta oyun");
+  if(tp<=4)tags.push("acik pozisyon");else if(tp>=12)tags.push("kapali pozisyon");
+  if(wb>=2&&bb<2)tags.push("cift fil (beyaz)");if(bb>=2&&wb<2)tags.push("cift fil (siyah)");
+  if(c.in_check())tags.push("sah");
+  return tags;
+}
+function evalEG(fen,cp){
+  const c=new Chess(fen),b=c.board(),vals={q:9,r:5,b:3,n:3,p:1};
+  let mw=0,mb=0;
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.type!=="k"){p.color==="w"?mw+=vals[p.type]||0:mb+=vals[p.type]||0;}}
+  const ca=Math.abs(cp);
+  let v,cl;
+  if(c.in_checkmate()){v="Mat!";cl=cp>0?"egw":"egl";}
+  else if(c.in_stalemate()){v="Pat - Beraberlik";cl="egd";}
+  else if(c.insufficient_material()){v="Yetersiz materyal";cl="egd";}
+  else if(ca<50){v="Dengeli";cl="egd";}
+  else if(ca<200){v=cp>0?"Beyaz hafif ustun":"Siyah hafif ustun";cl=cp>0?"egw":"egl";}
+  else if(ca<600){v=cp>0?"Beyaz belirgin ustun":"Siyah belirgin ustun";cl=cp>0?"egw":"egl";}
+  else{v=cp>0?"Beyaz kazaniyor":"Siyah kazaniyor";cl=cp>0?"egw":"egl";}
+  return{v,cl,mw,mb,d:mw-mb};
+}
+function u2s(fen,uci){
+  try{const c=new Chess(fen),m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||undefined});return m?m.san:uci;}catch{return uci;}
+}
+function detectOp(hist){
+  const s=hist.map(m=>m.san);let best=null,bl=0;
+  for(const op of ODB){let ok=true;for(let i=0;i<op.mvs.length;i++)if(s[i]!==op.mvs[i]){ok=false;break;}if(ok&&op.mvs.length>bl){bl=op.mvs.length;best=op;}}
+  return best;
+}
+function parsePGN(pgn){
+  // Chess.com ve Lichess PGN formatlarını temizle
+  let clean=pgn.trim();
+  // { } içindeki yorumları kaldır (clock, eval vs.)
+  clean=clean.replace(/\{[^}]*\}/g," ");
+  // $N annotation glyph'lerini kaldır
+  clean=clean.replace(/\$\d+/g," ");
+  // ( ) varyantları kaldır
+  let prev="";while(prev!==clean){prev=clean;clean=clean.replace(/\([^()]*\)/g," ");}
+  // Fazla boşlukları temizle
+  clean=clean.replace(/\s+/g," ").trim();
+
+  const c=new Chess();
+  const ok=c.load_pgn(clean);
+  if(!ok){
+    // load_pgn başarısız olursa sadece hamleleri almayı dene
+    const headerless=clean.replace(/\[.*?\]\s*/gs,"").trim();
+    const c2=new Chess();
+    // hamleleri tek tek dene
+    const tokens=headerless.split(/\s+/).filter(t=>t&&!t.match(/^\d+\.+$/)&&!t.match(/^(1-0|0-1|1\/2-1\/2|\*)$/));
+    let worked=true;
+    for(const tok of tokens){
+      const m=c2.move(tok,{sloppy:true});
+      if(!m){worked=false;break;}
+    }
+    if(!worked)throw new Error("bad pgn");
+    const hist2=c2.history({verbose:true}),fens2=[];
+    const cx=new Chess();fens2.push(cx.fen());
+    for(const m of hist2){cx.move(m);fens2.push(cx.fen());}
+    return{hist:hist2,fens:fens2,
+      white:pgn.match(/\[White "(.+?)"]/)?.[1]||"Beyaz",
+      black:pgn.match(/\[Black "(.+?)"]/)?.[1]||"Siyah",
+      result:pgn.match(/\[Result "(.+?)"]/)?.[1]||"*"};
+  }
+  const hist=c.history({verbose:true}),fens=[];
+  const c2=new Chess();fens.push(c2.fen());
+  for(const m of hist){c2.move(m);fens.push(c2.fen());}
+  return{hist,fens,
+    white:pgn.match(/\[White "(.+?)"]/)?.[1]||"Beyaz",
+    black:pgn.match(/\[Black "(.+?)"]/)?.[1]||"Siyah",
+    result:pgn.match(/\[Result "(.+?)"]/)?.[1]||"*"};
+}
+
+document.getElementById("go").addEventListener("click",async()=>{
+  const pgn=document.getElementById("pgn").value.trim();
+  const dep=parseInt(document.getElementById("dep").value);
+  apiKey=document.getElementById("akey").value.trim();
+  if(!pgn){toast("PGN yapistir!");return;}
+  let parsed;try{parsed=parsePGN(pgn);}catch{toast("Gecersiz PGN formati");return;}
+  const pw=document.getElementById("pw"),pf=document.getElementById("pf"),pl=document.getElementById("pl"),ps=document.getElementById("ps");
+  pw.classList.add("on");document.getElementById("go").disabled=true;
+  if(!sfOK){pl.textContent="Stockfish yukleniyor...";pf.style.width="3%";
+    try{await loadSF();}catch{toast("Stockfish yuklenemedi");pw.classList.remove("on");document.getElementById("go").disabled=false;return;}}
+  AD=[];const total=parsed.hist.length;
+  for(let i=0;i<total;i++){
+    const fen=parsed.fens[i],fenA=parsed.fens[i+1],mv=parsed.hist[i],isW=mv.color==="w";
+    pl.textContent="Analiz... "+(i+1)+"/"+total;
+    ps.textContent=(Math.floor(i/2)+1)+(isW?".":"...")+mv.san;
+    pf.style.width=Math.round(((i+1)/total)*95)+"%";
+    const{cp:cpB,bm}=await evalPos(fen,dep,3);
+    const{cp:cpAR}=await evalPos(fenA,Math.max(10,dep-4),1);
+    const cpBP=isW?cpB:-cpB,cpAP=isW?cpAR:-cpAR,cpL=Math.max(0,cpBP-cpAP);
+    const bSan=bm[0]?.mvs[0]?u2s(fen,bm[0].mvs[0]):mv.san;
+    const isBest=bSan===mv.san||cpL<5;
+    const cl=classify(cpL,isBest);
+    const alts=bm.slice(0,3).map(b=>({san:b.mvs[0]?u2s(fen,b.mvs[0]):"?",cp:isW?b.cp:-b.cp}));
+    const tacs=detectTactics(fen,fenA,mv,cpB,cpAR,isW);
+    const pt=posType(fenA);
+    const eg=i>=total-10?evalEG(fenA,cpAP):null;
+    AD.push({ply:i,san:mv.san,color:mv.color,from:mv.from,to:mv.to,fen:fenA,fenB:fen,cp:cpAP,cpL,cl,isBest,bSan,alts,tacs,pt,eg,cpBP});
+  }
+  AD._w=parsed.white;AD._b=parsed.black;AD._r=parsed.result;
+  AD._op=detectOp(parsed.hist);AD._hist=parsed.hist;
+  document.getElementById("gi").textContent=parsed.white+" - "+parsed.black+"  "+parsed.result;
+  buildBoard();buildMoves();buildStats();buildOpening();
+  pf.style.width="100%";pl.textContent="Tamamlandi!";ps.textContent=total+" hamle analiz edildi";
+  setTimeout(()=>{pw.classList.remove("on");document.getElementById("go").disabled=false;toast("Analiz hazir ✓");goTab("board");ply=AD.length-1;renderBoard();},700);
+});
+document.getElementById("clr").addEventListener("click",()=>document.getElementById("pgn").value="");
+
+function buildBoard(){
+  document.getElementById("be").style.display="none";
+  document.getElementById("bc").style.display="flex";
+  ply=0;renderBoard();buildChart();
+}
+function renderBoard(){
+  const d=AD[ply];if(!d)return;
+  const c=new Chess(d.fen),b=c.board(),el=document.getElementById("board");
+  el.innerHTML="";
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+    const sq=document.createElement("div"),fl="abcdefgh"[f],rn=8-r,sn=fl+rn;
+    sq.className="sq "+((r+f)%2===0?"lt":"dk");
+    if(sn===d.from)sq.classList.add("hf");if(sn===d.to)sq.classList.add("ht");
+    if(d.tacs.includes("kritik an"))sq.classList.add("hc");
+    if(r===7){sq.classList.add("cf");sq.dataset.f=fl;}
+    if(f===0){sq.classList.add("cr");sq.dataset.r=rn;}
+    const p=b[r][f];if(p)sq.textContent=PC[p.color+p.type.toUpperCase()]||"";
+    el.appendChild(sq);
+  }
+  const cl=d.cl;
+  document.getElementById("btit").innerHTML=(Math.floor(d.ply/2)+1)+(d.color==="w"?".":"...")+d.san+' <span class="bdg '+cl.c+'">'+cl.s+" "+cl.l+"</span>"+(d.tacs.includes("kritik an")?' <span class="bdg bcrit">⚡</span>':"");
+  document.getElementById("mc").textContent=(ply+1)+"/"+AD.length;
+  const cpW=d.color==="w"?d.cp:-d.cp,pct=Math.max(4,Math.min(96,50+cpW/20));
+  document.getElementById("eb").style.width=pct+"%";
+  const ev=Math.abs(cpW)>2000?(cpW>0?"+Mat":"-Mat"):((cpW>=0?"+":"")+(cpW/100).toFixed(2));
+  document.getElementById("ev").textContent=ev;
+  const tr=document.getElementById("tacrow");tr.innerHTML="";
+  d.tacs.forEach(t=>{const b=document.createElement("span"),c=t.includes("catal")?"fork":t.includes("mat")?"mate":t.includes("kesif")?"disc":t.includes("kritik")?"crit":"gain";b.className="tb "+c;b.textContent=t;tr.appendChild(b);});
+  const pr=document.getElementById("posrow");pr.innerHTML="";
+  d.pt.forEach(t=>{const c=document.createElement("span");c.className="pc";c.textContent=t;pr.appendChild(c);});
+  const ar=document.getElementById("altrow");ar.innerHTML="";
+  d.alts.filter(a=>a.san!==d.san).forEach(a=>{const ch=document.createElement("span");ch.className="ac";const cs=(a.cp>=0?"+":"")+(a.cp/100).toFixed(2);ch.innerHTML=a.san+' <span class="acp">'+cs+"</span>";ar.appendChild(ch);});
+  document.getElementById("altwrap").style.display=d.alts.filter(a=>a.san!==d.san).length?"block":"none";
+  const aw=document.getElementById("aiw");aw.style.display=apiKey?"flex":"none";
+  document.getElementById("aitxt").classList.remove("on");document.getElementById("aitxt").textContent="";
+  document.querySelectorAll(".mvr").forEach(r=>r.classList.remove("act"));
+  const mr=document.querySelector(".mvr[data-p=\""+ply+"\"]");
+  if(mr){mr.classList.add("act");mr.scrollIntoView({block:"nearest"});}
+  drawChartCursor();
+}
+document.getElementById("ns").addEventListener("click",()=>{ply=0;renderBoard();});
+document.getElementById("ne").addEventListener("click",()=>{ply=AD.length-1;renderBoard();});
+document.getElementById("np").addEventListener("click",()=>{if(ply>0){ply--;renderBoard();}});
+document.getElementById("nn").addEventListener("click",()=>{if(ply<AD.length-1){ply++;renderBoard();}});
+document.addEventListener("keydown",e=>{if(!AD.length)return;if(e.key==="ArrowLeft"&&ply>0){ply--;renderBoard();}if(e.key==="ArrowRight"&&ply<AD.length-1){ply++;renderBoard();}});
+
+document.getElementById("aibtn").addEventListener("click",async()=>{
+  const d=AD[ply];if(!d||!apiKey)return;
+  const btn=document.getElementById("aibtn"),txt=document.getElementById("aitxt");
+  btn.textContent="Analiz ediliyor...";btn.disabled=true;
+  const ctx="Satranc analizi. Hamle: "+(Math.floor(d.ply/2)+1)+(d.color==="w"?".":"...")+d.san+"
+Sinif: "+d.cl.l+" ("+d.cpL+" cp). En iyi: "+d.bSan+". Taktikler: "+(d.tacs.join(",")||"yok")+". Pozisyon: "+d.pt.join(",")+"
+FEN: "+d.fen+"
+Turkce, 3-4 cumle: bu hamleyi ve pozisyonu acikla.";
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:ctx}]})});
+    const data=await r.json();
+    txt.textContent=data.content?.map(i=>i.text||"").join("")||"Yanit alinamadi.";txt.classList.add("on");
+  }catch(err){txt.textContent="API hatasi: "+err.message;txt.classList.add("on");}
+  btn.textContent="✦ Claude ile acikla";btn.disabled=false;
+});
+
+let CC,CX,CW,CH=105;
+function buildChart(){
+  CC=document.getElementById("chart");CX=CC.getContext("2d");
+  redrawChart();
+  CC.onclick=e=>{const rc=CC.getBoundingClientRect(),mx=(e.clientX-rc.left)*(CW/rc.width),idx=Math.round(mx/Math.max(CW/(AD.length-1),1));if(idx>=0&&idx<AD.length){ply=idx;renderBoard();}};
+}
+function redrawChart(){
+  if(!CC)return;CW=CC.offsetWidth||300;CC.width=CW;CC.height=CH;
+  const ctx=CX;ctx.clearRect(0,0,CW,CH);
+  const data=AD.map(d=>Math.max(-800,Math.min(800,d.color==="w"?d.cp:-d.cp)));
+  if(!data.length)return;
+  const xS=CW/Math.max(data.length-1,1);
+  ctx.strokeStyle="rgba(42,42,54,.45)";ctx.lineWidth=1;
+  [.25,.5,.75].forEach(y=>{ctx.beginPath();ctx.moveTo(0,y*CH);ctx.lineTo(CW,y*CH);ctx.stroke();});
+  ctx.strokeStyle="rgba(232,212,139,.2)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,CH/2);ctx.lineTo(CW,CH/2);ctx.stroke();ctx.setLineDash([]);
+  function fill(above){ctx.beginPath();ctx.moveTo(0,CH/2);data.forEach((v,i)=>{ctx.lineTo(i*xS,CH/2-(v/800)*(CH/2-5));});ctx.lineTo((data.length-1)*xS,CH/2);ctx.closePath();ctx.save();const cl=new Path2D();if(above)cl.rect(0,0,CW,CH/2);else cl.rect(0,CH/2,CW,CH/2);ctx.clip(cl);ctx.fillStyle=above?"rgba(232,212,139,.12)":"rgba(80,80,100,.18)";ctx.fill();ctx.restore();}
+  fill(true);fill(false);
+  ctx.beginPath();ctx.strokeStyle="rgba(232,212,139,.7)";ctx.lineWidth=1.5;
+  data.forEach((v,i)=>{const x=i*xS,y=CH/2-(v/800)*(CH/2-5);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  data.forEach((v,i)=>{const d=AD[i];if(!d)return;const x=i*xS,y=CH/2-(v/800)*(CH/2-5);let col=null;if(d.cl.c==="blunder")col="#f87171";else if(d.cl.c==="best")col="#a78bfa";else if(d.tacs.includes("kritik an"))col="#f472b6";if(col){ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();}});
+}
+function drawChartCursor(){
+  if(!CC||!AD.length)return;redrawChart();const d=AD[ply];if(!d)return;
+  const v=Math.max(-800,Math.min(800,d.color==="w"?d.cp:-d.cp)),xS=CW/Math.max(AD.length-1,1),x=ply*xS,y=CH/2-(v/800)*(CH/2-5);
+  CX.beginPath();CX.arc(x,y,5,0,Math.PI*2);CX.fillStyle="#e8d48b";CX.strokeStyle="#0f0f13";CX.lineWidth=2;CX.fill();CX.stroke();
+  CX.beginPath();CX.strokeStyle="rgba(232,212,139,.25)";CX.lineWidth=1;CX.setLineDash([3,3]);CX.moveTo(x,0);CX.lineTo(x,CH);CX.stroke();CX.setLineDash([]);
+}
+
+function buildMoves(){
+  document.getElementById("mve").style.display="none";document.getElementById("mvc").style.display="block";
+  document.getElementById("mvt").textContent=AD.length+" hamle";
+  const list=document.getElementById("mvlist");list.innerHTML="";
+  AD.forEach((d,i)=>{
+    const row=document.createElement("div");row.className="mvr";row.dataset.p=i;
+    const mn=Math.floor(d.ply/2)+1,cs=(d.cp>=0?"+":"")+(d.cp/100).toFixed(2),ls=d.cpL>3?" -"+(d.cpL/100).toFixed(2):"";
+    const altsH=d.alts.filter(a=>a.san!==d.san).slice(0,2).map(a=>"<span>"+a.san+"</span>").join(" / ");
+    const tacsH=d.tacs.slice(0,2).map(t=>{const c=t.includes("catal")?"fork":t.includes("mat")?"mate":t.includes("kritik")?"crit":"gain";return'<span class="tb '+c+'" style="font-size:.54rem">'+t+"</span>";}).join("");
+    row.innerHTML='<div class="dot '+d.color+'"></div><div class="mdt"><div class="mtp"><span class="mn">'+mn+(d.color==="w"?".":"...")+'</span><span class="ms">'+d.san+'</span><span class="bdg '+d.cl.c+'">'+d.cl.s+" "+d.cl.l+'</span><span class="mcp">'+cs+ls+"</span></div>"+(tacsH?'<div class="mts">'+tacsH+"</div>":"")+(altsH?'<div class="mal">&#9658; <span>'+altsH+"</span></div>":"")+"</div>";
+    row.addEventListener("click",()=>{ply=i;renderBoard();goTab("board");});
+    list.appendChild(row);
+  });
+}
+
+function buildStats(){
+  document.getElementById("ste").style.display="none";document.getElementById("stc").style.display="flex";
+  const wM=AD.filter(d=>d.color==="w"),bM=AD.filter(d=>d.color==="b");
+  function cnt(a,c){return a.filter(d=>d.cl.c===c).length;}
+  function avgL(a){return a.length?a.reduce((s,d)=>s+d.cpL,0)/a.length:0;}
+  function tacN(a){return a.filter(d=>d.tacs.length>0).length;}
+  function critN(a){return a.filter(d=>d.tacs.includes("kritik an")).length;}
+  const pc=document.getElementById("plg");pc.innerHTML="";
+  [{n:AD._w||"Beyaz",a:wM,s:"♔"},{n:AD._b||"Siyah",a:bM,s:"♚"}].forEach(p=>{
+    const c=document.createElement("div");c.className="plc";
+    c.innerHTML='<div class="pln">'+p.s+" "+p.n+'</div><div class="plr"><span class="k">Ort. CP kaybi</span><span class="v">'+avgL(p.a).toFixed(1)+'</span></div><div class="plr"><span class="k">★ En iyi</span><span class="v" style="color:var(--best)">'+cnt(p.a,"best")+'</span></div><div class="plr"><span class="k">?? Agir hata</span><span class="v" style="color:var(--blunder)">'+cnt(p.a,"blunder")+'</span></div><div class="plr"><span class="k">⚡ Kritik an</span><span class="v" style="color:var(--critical)">'+critN(p.a)+'</span></div><div class="plr"><span class="k">♞ Taktik</span><span class="v" style="color:var(--accent2)">'+tacN(p.a)+"</span></div>";
+    pc.appendChild(c);
+  });
+  const sg=document.getElementById("stg");sg.innerHTML="";
+  [{l:"En Iyi",v:cnt(AD,"best"),s:"c1"},{l:"Harika+Iyi",v:cnt(AD,"great")+cnt(AD,"good"),s:"c2"},{l:"Hata",v:cnt(AD,"miss"),s:"c3"},{l:"Agir Hata",v:cnt(AD,"blunder"),s:"c4"},{l:"Kritik An",v:critN(AD),s:"c5"},{l:"Taktik",v:tacN(AD),s:"c6"}].forEach(s=>{
+    const c=document.createElement("div");c.className="sc "+s.s;c.innerHTML='<div class="sv">'+s.v+'</div><div class="sl">'+s.l+"</div>";sg.appendChild(c);
+  });
+  const ld=AD[AD.length-1];
+  if(ld?.eg){document.getElementById("egcard").style.display="block";const eg=ld.eg;document.getElementById("egcont").innerHTML='<span class="egc '+eg.cl+'">'+eg.v+'</span><div style="font-size:.62rem;color:var(--muted);margin-top:6px">♔ '+eg.mw+' puan | ♚ '+eg.mb+' puan | Fark: '+(eg.d>=0?"+":"")+eg.d+"</div>";}
+  const hw=document.getElementById("hlw");hw.innerHTML="";
+  const blunders=[...AD].filter(d=>d.cl.c==="blunder").sort((a,b)=>b.cpL-a.cpL).slice(0,5);
+  const bests=[...AD].filter(d=>d.cl.c==="best").slice(0,5);
+  const crits=[...AD].filter(d=>d.tacs.includes("kritik an")).slice(0,5);
+  const tacts=[...AD].filter(d=>d.tacs.length>0&&!d.tacs.every(t=>t==="kritik an")).slice(0,5);
+  const greats=[...AD].filter(d=>d.cl.c==="great").slice(0,5);
+  function addSec(title,moves,color,icon){
+    if(!moves.length)return;
+    const s=document.createElement("div");s.className="hls";
+    s.innerHTML='<div class="hlt" style="color:'+color+'">'+icon+" "+title+"</div>";
+    moves.forEach(d=>{
+      const mn=Math.floor(d.ply/2)+1,item=document.createElement("div");item.className="hli";
+      item.innerHTML="<span>"+mn+(d.color==="w"?".":"...")+d.san+' <span class="bdg '+d.cl.c+'">'+d.cl.s+"</span></span>"+'<span class="hlcp">'+(d.cpL>0?"-"+(d.cpL/100).toFixed(2)+" cp":"")+"</span>";
+      item.addEventListener("click",()=>{ply=d.ply;renderBoard();goTab("board");});
+      s.appendChild(item);
+    });
+    hw.appendChild(s);
+  }
+  addSec("En Iyi Hamleler",bests,"var(--best)","★");
+  addSec("Harika Hamleler",greats,"var(--great)","✦");
+  addSec("Kritik Anlar",crits,"var(--critical)","⚡");
+  addSec("Taktik Hamleler",tacts,"var(--accent2)","♞");
+  addSec("Agir Hatalar",blunders,"var(--blunder)","??");
+}
+
+function buildOpening(){
+  document.getElementById("ope").style.display="none";document.getElementById("opc").style.display="flex";
+  const op=AD._op,hist=AD._hist;
+  if(op){
+    document.getElementById("opn").textContent=op.name;
+    document.getElementById("opec").textContent="ECO: "+op.eco;
+    document.getElementById("opm").textContent="Teorik: "+op.mvs.join(" ");
+    let dev=-1;op.mvs.forEach((mv,i)=>{if(hist[i]?.san!==mv&&dev===-1)dev=i;});
+    if(dev>=0&&dev<op.mvs.length){
+      document.getElementById("opdev").style.display="block";
+      document.getElementById("opdtxt").innerHTML='<span style="color:var(--miss)">'+(Math.floor(dev/2)+1)+(dev%2===0?".":"...")+" hamlede teoriden sapildi.</span><br>Teorik: <span style='color:var(--accent)'>"+op.mvs[dev]+"</span> → Oynanan: <span style='color:var(--miss)'>"+(hist[dev]?.san||"?")+"</span>";
+    }
+  }else{document.getElementById("opn").textContent="Taninamayan acilis";document.getElementById("opec").textContent="";document.getElementById("opm").textContent="Veritabaninda bulunamadi.";}
+  let tip=TIPS["default"];
+  if(op){for(const[k,v]of Object.entries(TIPS)){if(op.name.includes(k)){tip=v;break;}}}
+  document.getElementById("optips").textContent=tip;
+}
+
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2500);}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+document.getElementById("pgn").value=`[Event "Live Chess"]
+[White "Sen"]
+[Black "Rakip"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O dxc3 8. Qb3 Qf6 9. e5 Qg6 10. Nxc3 Nge7 11. Ba3 O-O 12. Nd5 Nxd5 13. Bxd5 Bb6 14. Bxf7+ Rxf7 15. Qb5 Ne7 16. Rad1 Rxf2 17. Rxf2 Bxf2+ 18. Kxf2 d5 19. exd6 Qxd6 20. Qxb7 Bg4 21. Qxc7 Qxc7 22. Bxc7 Rc8 23. Ba5 1-0`;
+</script>
+</body>
+</html>
